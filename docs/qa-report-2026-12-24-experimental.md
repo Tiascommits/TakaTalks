@@ -37,7 +37,8 @@ Three non-merge commits, plus this report. `git diff origin/main` touches 13 fil
 ## Known and left alone
 
 - `npm audit --omit=dev`: 14 advisories (12 high, 2 moderate, 0 critical), in the `prisma` CLI chain, in the HTML parser behind `cheerio` (used by the bank scraper) and in `semver`. The first two groups have no non-breaking fix. The full audit also lists 2 critical ones in development tools (`vite`, `cross-spawn`), which do not ship to visitors. None was changed this close to the deadline.
-- On plain `experimental` (Next 16.4.2), `next build` stopped locally with a "known security vulnerability" error. Merge the patch together with the pages.
+- On plain `experimental` (Next 16.4.2), the first `next build` stops with a one-time security upgrade reminder; a second run builds. Merge the patch together with the pages.
+- On the six English pages, a first-time visitor sees the calculator, menu and footer in Bangla until they press EN in the header. This is how the site default works, not new in this release.
 - PR #27 (the "filing before 31 Dec" share button) is not part of this release.
 
 ## Steps
