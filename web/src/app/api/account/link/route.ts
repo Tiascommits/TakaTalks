@@ -3,6 +3,7 @@ import { getOrCreateUserId } from "@/lib/tracker/session";
 import { requestEmailLink, requestPhoneOtp } from "@/lib/notify/verification";
 import { canonicalDestination, clientIp, overLimit, tooManyRequests } from "@/lib/rate-limit";
 import { refuseCrossSite } from "@/lib/same-origin";
+import { normalizePhone } from "@/lib/format";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+?[1-9]\d{7,14}$/; // loose E.164 check
@@ -23,16 +24,17 @@ export async function POST(request: Request) {
   if (await overLimit("link", clientIp(request))) return tooManyRequests();
   const body = await request.json().catch(() => null);
   const channel = body?.channel;
-  const destination = typeof body?.destination === "string" ? body.destination.trim() : "";
+  const typed = typeof body?.destination === "string" ? body.destination.trim() : "";
+  const destination = channel === "PHONE" ? normalizePhone(typed) : typed;
 
   if (channel !== "EMAIL" && channel !== "PHONE") {
     return NextResponse.json({ error: "channel must be EMAIL or PHONE" }, { status: 400 });
   }
   if (channel === "EMAIL" && !EMAIL_RE.test(destination)) {
-    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+    return NextResponse.json({ error: "invalid_email" }, { status: 400 });
   }
   if (channel === "PHONE" && !PHONE_RE.test(destination)) {
-    return NextResponse.json({ error: "Invalid phone number" }, { status: 400 });
+    return NextResponse.json({ error: "invalid_phone" }, { status: 400 });
   }
   if (await overLimit("linkTo", canonicalDestination(channel, destination))) return tooManyRequests();
 

@@ -48,6 +48,19 @@ describe("POST /api/account/link", () => {
     expect(new Set(linkToKeys())).toEqual(new Set(["8801712345678"]));
   });
 
+  it("takes a local number, in Bangla digits too, and sends to its +880 form", async () => {
+    for (const destination of ["01712345678", "০১৭১২-৩৪৫৬৭৮", "+880 1712 345678"]) {
+      expect((await POST(post({ channel: "PHONE", destination }))).status).toBe(200);
+    }
+    expect(requestPhoneOtp.mock.calls.map(([, to]) => to)).toEqual(Array(3).fill("+8801712345678"));
+    expect(new Set(linkToKeys())).toEqual(new Set(["8801712345678"]));
+  });
+
+  it("refuses a bad address with a code the UI can translate", async () => {
+    expect(await (await POST(post({ channel: "EMAIL", destination: "nope" }))).json()).toEqual({ error: "invalid_email" });
+    expect(await (await POST(post({ channel: "PHONE", destination: "0123" }))).json()).toEqual({ error: "invalid_phone" });
+  });
+
   it("does not pass a provider error message to the caller", async () => {
     requestEmailLink.mockResolvedValue({ ok: false, reason: "PROVIDER-INTERNAL-MESSAGE" });
     const res = await POST(post({ channel: "EMAIL", destination: "a@example.com" }));

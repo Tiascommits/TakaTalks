@@ -63,7 +63,6 @@ export function TrackerDashboard({
   contact,
   emailAvailable,
   whatsappAvailable,
-  linked,
   linkError,
 }: {
   initialIncome: IncomeEntryDTO[];
@@ -72,7 +71,6 @@ export function TrackerDashboard({
   contact: ContactStatus;
   emailAvailable: boolean;
   whatsappAvailable: boolean;
-  linked: boolean;
   linkError: string | null;
 }) {
   const { t } = useLanguage();
@@ -164,7 +162,6 @@ export function TrackerDashboard({
         contact={contact}
         emailAvailable={emailAvailable}
         whatsappAvailable={whatsappAvailable}
-        linked={linked}
         linkError={linkError}
       />
       <MaturityPanel entries={investments} onConfirmPayout={confirmPayout} />

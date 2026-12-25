@@ -14,7 +14,7 @@ export const metadata = {
 export default async function TrackerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ linked?: string; linkError?: string }>;
+  searchParams: Promise<{ linkError?: string }>;
 }) {
   const userId = await getCurrentUserId();
   const params = await searchParams;
@@ -42,7 +42,6 @@ export default async function TrackerPage({
         contact={contact ? JSON.parse(JSON.stringify(contact)) : null}
         emailAvailable={isEmailConfigured()}
         whatsappAvailable={isWhatsAppConfigured()}
-        linked={params.linked === "1"}
         linkError={params.linkError ?? null}
       />
     </>

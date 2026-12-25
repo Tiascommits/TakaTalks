@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { requestErrorMessage } from "./request-error";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { postForErrorCode, requestErrorMessage } from "./request-error";
 
 describe("requestErrorMessage", () => {
   it("tells a rate-limited person to wait, not just to retry", () => {
@@ -23,5 +23,22 @@ describe("requestErrorMessage", () => {
       expect(requestErrorMessage(status).bn.length).toBeGreaterThan(0);
     }
     expect(requestErrorMessage(500).en).toMatch(/our side/i);
+  });
+});
+
+describe("postForErrorCode", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("never throws, so a form can always unlock its button", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    expect(await postForErrorCode("/x", {})).toBe("offline");
+    fetchMock.mockResolvedValueOnce(Response.json({ error: "too_soon" }, { status: 429 }));
+    expect(await postForErrorCode("/x", {})).toBe("too_soon");
+    fetchMock.mockResolvedValueOnce(new Response("<html>", { status: 500 }));
+    expect(await postForErrorCode("/x", {})).toBe("failed");
+    fetchMock.mockResolvedValueOnce(Response.json({ ok: true }));
+    expect(await postForErrorCode("/x", {})).toBeNull();
   });
 });
