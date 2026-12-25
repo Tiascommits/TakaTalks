@@ -22,6 +22,10 @@ describe("toolsInCategory", () => {
     );
   });
 
+  it("does not promise WhatsApp reminders, which production does not send", () => {
+    expect(JSON.stringify(TOOL_CATEGORIES.flatMap((c) => toolsInCategory(c.id, true)))).not.toMatch(/whatsapp/i);
+  });
+
   it("keeps the core tools primary", () => {
     const primary = TOOL_CATEGORIES.filter((c) => c.id !== "more").flatMap((c) => hrefs(c.id));
     for (const href of ["/calculator", "/tracker", "/salary", "/instruments", "/zakat", "/freelance", "/rates"]) {
