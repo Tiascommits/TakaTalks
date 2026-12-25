@@ -112,7 +112,7 @@ from you — see `../my-work/` and `../needs-us-both/` for what does.
       (Production + Preview) in Vercel through the browser, redeployed production, and
       confirmed the count request returns 200 (2026-09-21). Secrets (`CRON_SECRET`,
       `SESSION_SECRET`, `ADMIN_SECRET`, `YOUTUBE_API_KEY`, Resend/WhatsApp) are left for
-      the owner on purpose; see `../../formenow.md`.
+      the owner on purpose; see `../my-work/formenow.md`.
 
 - [x] Consolidated profit view (2026-09-22): profit per tracked investment and for the
       whole portfolio on `/tracker`, and a consolidated figure (tracked profit + extra

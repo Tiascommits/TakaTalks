@@ -9,7 +9,7 @@ tests passing), and analytics is now built and waiting on an account.
 
 **Update, later on 2026-09-21:** analytics is now live (GoatCounter account created, env
 var set, redeployed, count request confirmed). The short, ordered checklist is in
-[`../../formenow.md`](../../formenow.md); this file is the longer version with the
+[`formenow.md`](formenow.md); this file is the longer version with the
 reasoning.
 
 ## Start here: the Vercel environment checklist
