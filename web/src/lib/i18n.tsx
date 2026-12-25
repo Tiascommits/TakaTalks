@@ -16,8 +16,12 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot(): Lang {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return isLang(stored) ? stored : "bn";
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isLang(stored) ? stored : "bn";
+  } catch {
+    return "bn"; // storage blocked: reading it throws, and this runs on every page
+  }
 }
 
 function getServerSnapshot(): Lang {
