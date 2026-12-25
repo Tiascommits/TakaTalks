@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminErrorMessage } from "@/lib/admin/request-error";
+import { postForErrorCode } from "@/lib/tracker/request-error";
 
 export function AdminLoginForm() {
   const emailId = useId();
@@ -16,17 +18,10 @@ export function AdminLoginForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const res = await fetch("/api/admin/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
+    const code = await postForErrorCode("/api/admin/session", { email, password });
     setLoading(false);
-    if (res.ok) {
-      router.refresh();
-    } else {
-      setError("Invalid email or password.");
-    }
+    if (code) setError(adminErrorMessage(code));
+    else router.refresh();
   }
 
   return (

@@ -10,7 +10,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function POST(request: Request) {
   if (await overLimit("adminLogin", clientIp(request))) return tooManyRequests();
   if ((await adminUserCount()) > 0) {
-    return NextResponse.json({ error: "Already set up — use /admin/login" }, { status: 409 });
+    return NextResponse.json({ error: "Already set up — use /admin/rates" }, { status: 409 });
   }
 
   const body = await request.json().catch(() => null);
