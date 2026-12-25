@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import { useLanguage } from "@/lib/i18n";
+import { normalizePhone, toAsciiDigits } from "@/lib/format";
+import { postForErrorCode, requestErrorMessage } from "@/lib/tracker/request-error";
 
 export type ContactStatus = {
   email: string | null;
@@ -24,13 +26,11 @@ export function ReminderSignup({
   contact,
   emailAvailable,
   whatsappAvailable,
-  linked,
   linkError,
 }: {
   contact: ContactStatus;
   emailAvailable: boolean;
   whatsappAvailable: boolean;
-  linked: boolean;
   linkError: string | null;
 }) {
   const { t } = useLanguage();
@@ -47,7 +47,7 @@ export function ReminderSignup({
 
   if (!emailAvailable && !whatsappAvailable) return null; // nothing deliverable yet, don't offer it
 
-  if (alreadyOn || step === "done" || linked) {
+  if (alreadyOn || step === "done") {
     return (
       <div className="bg-[#EFF6F1] border border-green px-3.5 py-2.5 text-xs text-green-deep">
         {t(
@@ -62,7 +62,7 @@ export function ReminderSignup({
     );
   }
 
-  // The API returns short codes; anything not listed here is shown unchanged.
+  // The API returns short codes; anything not listed here gets the general message.
   function describeError(code: string): string {
     switch (code) {
       case "too_soon":
@@ -79,48 +79,36 @@ export function ReminderSignup({
         return t("That code has expired. Please request a new one.", "কোডটার মেয়াদ শেষ। নতুন কোড চেয়ে নিন।");
       case "already_used":
         return t("That code was already used. Please request a new one.", "কোডটা আগেই ব্যবহার করা হয়েছে। নতুন কোড চেয়ে নিন।");
-      default:
-        return code;
+      case "invalid_email":
+        return t("That email address doesn't look right. Check it and try again.", "ইমেইল ঠিকানাটি ঠিক মনে হচ্ছে না। দেখে আবার চেষ্টা করুন।");
+      case "invalid_phone":
+        return t("Write the number like 01712345678 or +8801712345678.", "নম্বরটি এভাবে লিখুন: 01712345678 বা +8801712345678।");
+      default: {
+        const { en, bn } = requestErrorMessage(code === "offline" ? null : 500);
+        return t(en, bn);
+      }
     }
   }
 
-  async function submitEmail() {
+  async function submit(url: string, body: Record<string, string>, next: Step) {
     setSubmitting(true);
     setError(null);
-    const res = await fetch("/api/account/link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ channel: "EMAIL", destination }),
-    });
+    const code = await postForErrorCode(url, body);
     setSubmitting(false);
-    if (res.ok) setStep("sent-email");
-    else setError((await res.json().catch(() => null))?.error ?? "failed");
+    if (code) setError(code);
+    else setStep(next);
   }
 
-  async function submitPhone() {
-    setSubmitting(true);
-    setError(null);
-    const res = await fetch("/api/account/link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ channel: "PHONE", destination }),
-    });
-    setSubmitting(false);
-    if (res.ok) setStep("enter-code");
-    else setError((await res.json().catch(() => null))?.error ?? "failed");
-  }
+  const submitEmail = () => submit("/api/account/link", { channel: "EMAIL", destination }, "sent-email");
+  const submitPhone = () => submit("/api/account/link", { channel: "PHONE", destination }, "enter-code");
+  // The code is stored against the number as the link route normalised it, so send the same form.
+  const submitCode = () =>
+    submit("/api/account/verify", { code: toAsciiDigits(code), destination: normalizePhone(destination) }, "done");
 
-  async function submitCode() {
-    setSubmitting(true);
+  function startOver() {
+    setCode("");
     setError(null);
-    const res = await fetch("/api/account/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, destination: destination.trim() }),
-    });
-    setSubmitting(false);
-    if (res.ok) setStep("done");
-    else setError((await res.json().catch(() => null))?.error ?? "failed");
+    setStep("choose");
   }
 
   return (
@@ -172,7 +160,7 @@ export function ReminderSignup({
       {step === "enter-email" && (
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={emailId} className="sr-only">
-            Email
+            {t("Email", "ইমেইল")}
           </label>
           <input
             id={emailId}
@@ -195,7 +183,7 @@ export function ReminderSignup({
       {step === "enter-phone" && (
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={phoneId} className="sr-only">
-            Phone
+            {t("Phone number", "ফোন নম্বর")}
           </label>
           <input
             id={phoneId}
@@ -218,7 +206,7 @@ export function ReminderSignup({
       {step === "enter-code" && (
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={codeId} className="sr-only">
-            Code
+            {t("Code", "কোড")}
           </label>
           <input
             id={codeId}
@@ -248,7 +236,22 @@ export function ReminderSignup({
         </p>
       )}
 
-      {error && <p className="text-xs text-red mt-1.5">{describeError(error)}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-red mt-1.5">
+          {describeError(error)}
+        </p>
+      )}
+
+      {step !== "idle" && step !== "choose" && (
+        <button
+          type="button"
+          onClick={startOver}
+          disabled={submitting}
+          className="mt-2 text-green-deep underline text-xs disabled:opacity-50"
+        >
+          {t("Change / send again", "বদলান / আবার পাঠান")}
+        </button>
+      )}
     </div>
   );
 }

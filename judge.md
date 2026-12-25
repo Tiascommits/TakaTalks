@@ -203,3 +203,14 @@ All Jev code is off unless `TYPESAFE_API_KEY` is set (`web/src/lib/jev/client.ts
 
 **Checks:** `zizmor --offline --persona=pedantic .github/workflows` reports no unpinned-uses, unpinned-images, excessive-permissions or artipacked (left: 2 unnamed jobs, smoke.yml has no concurrency group). `actionlint` clean (without shellcheck). No app code changed.
 **Not verified:** none of the three workflows has run on GitHub with these changes. After the next deploy, the smoke log should show a checkout of the default-branch SHA; after the next push to `main`, judge should still post its commit comment.
+
+### Update (2026-12-25, agent): first-use fixes on the tracker, reminder sign-up and admin sign-in
+
+- Tracker: the expected-rate box and its button get a full row on phones, so the typed rate is readable in Bangla at 320 and 360 px.
+- Reminder sign-up: a dropped connection now shows a message instead of locking the button; every step after the first has "Change / send again"; server errors are fixed codes shown in the reader's language; a local `01…` number (Bangla digits too) is accepted and stored as `+880…`; "reminders are on" comes from the account, not from `?linked=1`.
+- The site no longer crashes when the browser blocks storage. It opens in Bangla, and the language toggle has no effect there.
+- Admin sign-in and setup: rate limits, server errors and no connection each have their own message.
+- Copy and docs: the tracker card no longer promises WhatsApp alerts; dead `formenow.md` links, old test counts and the production status lines are corrected.
+
+**Tests:** new unit tests, plus `web/e2e/reminders.spec.ts`. `playwright.config.ts` gives the e2e server a dummy email key so the sign-up is shown; no test sends an email.
+**Check:** the new Bangla lines in `ReminderSignup.tsx` ("বদলান / আবার পাঠান", the email and phone hints) are machine-written; a native speaker should check them.

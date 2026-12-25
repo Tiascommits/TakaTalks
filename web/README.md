@@ -45,7 +45,7 @@ successful scrape revalidates every page so the link comes back on its own.
    `CRON_SECRET` every cron route refuses every request; without `SESSION_SECRET` or
    `ADMIN_SECRET` the tracker can't sign sessions). Optional: `YOUTUBE_API_KEY` +
    `YOUTUBE_CHANNEL_ID` for the `/videos` auto-feed, and the email/WhatsApp variables
-   listed in `.env.example`. The variable-by-variable checklist is in `../formenow.md`.
+   listed in `.env.example`. The variable-by-variable checklist is in [`../todo/my-work/formenow.md`](../todo/my-work/formenow.md).
 4. Deploy. Vercel runs the `vercel-build` script, which applies pending
    migrations to `DATABASE_URL` and then runs `next build`. It migrates only
    when `VERCEL_ENV=production`; preview builds never migrate.
@@ -166,9 +166,9 @@ Playwright needs its browser installed once: `npx playwright install chromium`.
 
 ## Status
 
-Every phase in the root `README.md`'s roadmap table has code, but rate collection,
-bank-health figures and reminders are not live in production yet; the roadmap's Status
-column says why. What's left is tracked in
+Every phase in the root `README.md`'s roadmap table has code. Rate collection and email
+reminders are live in production; bank-health figures and WhatsApp reminders are not yet;
+the roadmap's Status column says why. What's left is tracked in
 `todo/`, not here: `todo/my-work/` and `todo/needs-us-both/` are items gated on the human
 owner's own accounts or judgment calls (email/WhatsApp provider setup, a couple of bank
 data-source decisions); `todo/agent-work/README.md` is the running log of autonomous work

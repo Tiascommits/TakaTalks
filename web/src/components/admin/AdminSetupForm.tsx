@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminErrorMessage } from "@/lib/admin/request-error";
+import { postForErrorCode } from "@/lib/tracker/request-error";
 
 /** One-time: creates the first named AdminUser, replacing the shared ADMIN_SECRET as ongoing auth. */
 export function AdminSetupForm() {
@@ -20,17 +22,13 @@ export function AdminSetupForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const res = await fetch("/api/admin/setup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ secret, email, password }),
-    });
+    const code = await postForErrorCode("/api/admin/setup", { secret, email, password });
     setLoading(false);
-    if (res.ok) {
+    if (code) {
+      setError(adminErrorMessage(code));
+    } else {
       router.push("/admin/rates");
       router.refresh();
-    } else {
-      setError((await res.json().catch(() => null))?.error ?? "Setup failed");
     }
   }
 

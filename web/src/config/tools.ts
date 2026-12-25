@@ -139,7 +139,7 @@ export const TOOLS: Tool[] = [
     title: { en: "Income & Investment Tracker", bn: "ইনকাম ও ইনভেস্টমেন্ট ট্র্যাকার" },
     navLabel: { en: "Tracker", bn: "ট্র্যাকার" },
     desc: {
-      en: "Track multi-source earnings and deposit maturities with automated email & WhatsApp alerts.",
+      en: "Track multi-source earnings and deposit maturities with optional email reminders.",
       bn: "একাধিক আয়ের উৎস ও বিভিন্ন ব্যাংকের সঞ্চয় ট্র্যাক করুন, মেয়াদপূর্তির নোটিফিকেশন পান।",
     },
   },

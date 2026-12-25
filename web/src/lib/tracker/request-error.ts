@@ -34,3 +34,18 @@ export function requestErrorMessage(status: number | null): { en: string; bn: st
     bn: "আমাদের দিকে সমস্যা হয়েছে, পরিবর্তনটি সেভ হয়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
   };
 }
+
+/** POSTs JSON and never throws: null on success, else the API's error code ("offline" when no answer came). */
+export async function postForErrorCode(url: string, body: unknown): Promise<string | null> {
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return null;
+    return (await res.json().catch(() => null))?.error ?? "failed";
+  } catch {
+    return "offline";
+  }
+}

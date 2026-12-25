@@ -231,7 +231,7 @@ export function InvestmentSection({
             className="w-full px-2.5 py-2 border border-line bg-[#FCFBF8] text-sm"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="col-span-2 sm:col-span-1 flex gap-2">
           <div className="flex-1">
             <label htmlFor={rateId} className="block text-xs text-[#555] mb-1">
               {t("Expected rate (%)", "প্রত্যাশিত রেট (%)")}

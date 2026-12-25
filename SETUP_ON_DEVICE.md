@@ -199,7 +199,7 @@ Everything else can stay as shipped:
 | `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | No | The `/videos` auto-feed of your latest uploads. Unset = the feed is empty and the hand-picked videos still show. Never commit the key. |
 | `NEXT_PUBLIC_GOATCOUNTER_CODE` | No | Cookie-less analytics. Leave blank locally; set only on Vercel's Production environment. |
 
-For where each variable goes on Vercel, see [`formenow.md`](formenow.md).
+For where each variable goes on Vercel, see [`todo/my-work/formenow.md`](todo/my-work/formenow.md).
 
 `.env` is gitignored and must never be committed.
 
@@ -289,7 +289,7 @@ If Windows Firewall pops up asking about Node.js, "Allow on private networks" is
 
 | URL | Tool |
 |---|---|
-| `/` | Homepage — grid of all 9 tools |
+| `/` | Homepage — the tools, in tabs by category |
 | `/calculator` | Income tax calculator + rebate optimizer |
 | `/tracker` | Income & investment tracker (the one feature that uses the database) |
 | `/rates` | Bank FDR rate scorecard |
@@ -314,7 +314,7 @@ The UI is bilingual (Bangla/English) with a language toggle; Bangla is the defau
 npm run test
 ```
 
-Expect `241 passed`.
+Every test should pass.
 
 **Everything, in the right order** — this is the real pre-push check:
 
@@ -323,7 +323,7 @@ npm run verify
 ```
 
 That chains five steps: unit tests → typecheck → lint → production build → end-to-end
-tests. Expect `56 passed` at the end. (`npm run build` alone only runs the unit tests and
+tests. All five should pass. (`npm run build` alone only runs the unit tests and
 the build — it no longer runs the e2e suite.)
 
 > **`npm run test:e2e` on its own will fail on a fresh clone.** The e2e suite starts a

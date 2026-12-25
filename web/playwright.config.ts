@@ -23,6 +23,7 @@ export default defineConfig({
     url: "http://127.0.0.1:3100",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
-    env: { DATABASE_URL: TEST_DATABASE_URL },
+    // A dummy email key: it only makes /tracker offer the reminder sign-up (e2e/reminders.spec.ts).
+    env: { DATABASE_URL: TEST_DATABASE_URL, RESEND_API_KEY: "e2e-dummy", EMAIL_FROM: "e2e@example.com" },
   },
 });
